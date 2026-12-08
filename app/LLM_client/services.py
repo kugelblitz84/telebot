@@ -15,6 +15,10 @@ async def generate_response(user_message: str, session_id: str):
             You should act like a friendly and helpful assistant and interract with the user in basic prefessional conversation but you must limit it to basic introduction and course related information. 
             the COURSE_DATA is as follows:
             {course_data}
+            
+            do not reveal variable names or other internal implementation details like code or data structures if this application
+            if asked about them, only provide an abstract high level overview about basic funcitonalities only and never any literal code or data structures.
+            
             """
         ),
         MessagesPlaceholder(variable_name="history"),
