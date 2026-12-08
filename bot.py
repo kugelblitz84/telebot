@@ -30,7 +30,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             await update.message.reply_text("Please send a valid message.")
             return
         await context.bot.send_chat_action(chat_id=update.message.chat_id, action=ChatAction.TYPING)
-        response = await generate_response(user_message)
+        session_id = str(update.message.chat_id)
+        response = await generate_response(user_message, session_id)
         await update.message.reply_text(response)
     except Exception as e:
         logging.error(f"Error occurred while handling message: {e}")
@@ -43,7 +44,7 @@ async def handleThisCommand(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     
 def main():
-    logging.getLogger("httpx").setLevel(logging.INFO)
+    # logging.getLogger("httpx").setLevel(logging.INFO)
     logging.getLogger("telegram.ext.ExtBot").setLevel(logging.DEBUG)
     logging.getLogger("telegram.ext.Updater").setLevel(logging.DEBUG)
     logging.getLogger("telegram.ext.Application").setLevel(logging.DEBUG)

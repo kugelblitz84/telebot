@@ -1,9 +1,10 @@
 from app.LLM_client.client import model
 from app.data.course_data import COURSE_DATA
-from langchain_core.prompts import ChatPromptTemplate 
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from app.data.user_session_cache import get_history, clear_history, append_message
 
-
-async def generate_response(user_message: str):
+async def generate_response(user_message: str, session_id: str):
+    history = get_history(session_id)
     prompt = ChatPromptTemplate.from_messages([
         (
             "system",
@@ -16,6 +17,7 @@ async def generate_response(user_message: str):
             {course_data}
             """
         ),
+        MessagesPlaceholder(variable_name="history"),
         (
             "human",
             "{user_message}"
@@ -23,8 +25,15 @@ async def generate_response(user_message: str):
     ])
     messages = prompt.invoke({
         "course_data": COURSE_DATA,
-        "user_message": user_message
+        "user_message": user_message,
+        "history": history
     })
     
     response = await model.ainvoke(messages)
+    try:
+        append_message(session_id, user_message, "human")
+        append_message(session_id, response.text, "ai")
+    except ValueError as e:
+        print(f"Error appending message to session {session_id}: {e}")
+        return "An error occurred while processing your request. Please try again."
     return response.text
