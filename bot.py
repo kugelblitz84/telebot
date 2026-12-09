@@ -14,7 +14,7 @@ from telegram.ext import (
 import logging
 
 from app.LLM_client.services import generate_response
-
+from app.data.user_session_cache import clear_history
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) :
     if update.message is None:
@@ -37,12 +37,13 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         logging.error(f"Error occurred while handling message: {e}")
         await update.message.reply_text("An error occurred while processing your request.")
 
-async def handleThisCommand(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def handleResetCommand(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if update.message is None:
         return
-    await update.message.reply_text("This is a response to /thisCommand.")
-    
-    
+    response = clear_history(str(update.message.chat_id))
+    await update.message.reply_text(response)
+
+
 def main():
     # logging.getLogger("httpx").setLevel(logging.INFO)
     logging.getLogger("telegram.ext.ExtBot").setLevel(logging.DEBUG)
@@ -57,7 +58,7 @@ def main():
     app = Application.builder().token(token).build()
     # update_requests = Application.builder().get_updates_request(custom_request)
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("thisCommand", handleThisCommand))
+    app.add_handler(CommandHandler("resetCommand", handleResetCommand))
     app.add_handler(
         MessageHandler(
             filters.TEXT & ~filters.COMMAND,

@@ -1,20 +1,24 @@
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, AIMessage
 from typing import Literal
-session: dict[str, list[BaseMessage]] = {}
+from collections import deque
+session: dict[str, deque[BaseMessage]] = {}
+
+MAX_HISTORY_LENGTH = 10
 
 def get_history(session_id: str) :
     if session_id not in session:
-        session[session_id] = []
-    return session[session_id]
+        session[session_id] = deque(maxlen=MAX_HISTORY_LENGTH)
+    return list(session[session_id])
 
 
 def clear_history(session_id: str) :
     if session_id in session:
-        del session[session_id]
+        session[session_id].clear()
+    return "Session history cleared successfully."
         
 def append_message(session_id: str, message: str, message_type: Literal["human", "system", "ai"]) :
     if session_id not in session:
-        raise ValueError(f"Session ID {session_id} does not exist. Please create a session before appending messages.")
+        session[session_id] = deque(maxlen=MAX_HISTORY_LENGTH)
     if message_type == "human":
         session[session_id].append(HumanMessage(content=message))
     elif message_type == "system":

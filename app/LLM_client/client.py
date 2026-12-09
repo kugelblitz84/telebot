@@ -2,7 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-
+from app.LLM_client.dto import LLMResponseDTO
 load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY")
@@ -14,3 +14,5 @@ model = ChatGoogleGenerativeAI(
     temperature=0.3,
     api_key=api_key,
 )
+
+model = model.with_structured_output(LLMResponseDTO)
