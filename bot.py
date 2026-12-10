@@ -22,7 +22,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) :
     await update.message.reply_text("Hello! I'm your bot. How can I assist you today?")
     
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    if update.message is None:
+    if update.message is None or update.effective_user is None:
         return
     try:
         user_message = update.message.text
@@ -31,7 +31,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
         await context.bot.send_chat_action(chat_id=update.message.chat_id, action=ChatAction.TYPING)
         session_id = str(update.message.chat_id)
-        response = await generate_response(user_message, session_id)
+        user_id = str(update.effective_user.id)
+        response = await generate_response(user_message, session_id, user_id)
         await update.message.reply_text(response)
     except Exception as e:
         logging.error(f"Error occurred while handling message: {e}")
