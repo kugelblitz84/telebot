@@ -2,29 +2,57 @@ from pydantic import BaseModel, Field
 from typing import Literal
 from enum import Enum
 
-class OrderItemDTO(BaseModel):
-    course_id: str = Field(min_length=1)
-    quantity: int = Field(default=1, ge=1)
 
 
-class LLMResponseDTO(BaseModel):
+class IntentResponse(BaseModel):
     intent: Literal[
         "course_info",
         "general",
         "advice",
         "rated_R",
-        "order_price_inquiry",
+        "order_info",
         "place_order",
         "modify_order",
         "confirm_order",
         "cancel_order",
         "unknown"
     ]
+    query_type: Literal[
+        "all",
+        "topic",
+        "specific"
+    ] | None = None
+    entity: str | None = Field(
+        default=None,
+        description="The course name or topic requested by the user."
+    )
+    course_ids: list[str] = Field(default_factory=list, description="List of course IDs that match the user's query. Used if the course_ids are already resolved either by previous querries or by the course resolver models.")
+    order_ids: list[str] = Field(default_factory=list, description="List of order IDs that match the user's query. Used if the order_ids are already resolved either by previous querries or by the order resolver models.")
+    reply: str = Field(
+        default="",
+        description="A message to the user, which may include information about the courses found or guidance on how to refine their query. This field can also contain information for the course or order resolver models that will be used to resolve relevant order_ids or course_ids based on the users querry when the requeired courses or orders are not obvious or resolved previously. "
+    )
 
-    course_id: str | None = None
-    order_items: list[OrderItemDTO] = Field(default_factory=list)
-    reply: str = ""
 
+class CourseResponseDTO(BaseModel):
+    course_ids: list[str] = Field(
+        default_factory=list,
+        description="List of course IDs that match the user's query."
+    )
+    reply: str = Field(
+        default="",
+        description="A message to the user, which may include information about the courses found or guidance on how to refine their query."
+    )
+
+class OrderResponseDTO(BaseModel):
+    order_ids: list[str] = Field(
+        default_factory=list,
+        description="List of order IDs that match the user's query."
+    )
+    reply: str = Field(
+        default="",
+        description="A message to the user, which may include information about the orders found or guidance on how to refine their query."
+    )
 
 class PrefixedResponses(Enum):
     UnknownIntentResponse = "I'm sorry, I couldn't understand your request. Please ask about the available courses or provide more specific information."

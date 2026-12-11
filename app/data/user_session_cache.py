@@ -1,7 +1,8 @@
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage, AIMessage
 from typing import Literal
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from uuid import uuid4
 
 @dataclass
 class OrderModel:
@@ -9,6 +10,7 @@ class OrderModel:
     unit_price: int
     quantity: int = 1
     order_status: Literal["pending", "confirmed", "cancelled"] = "pending"
+    order_id: str = field(default_factory=lambda: uuid4().hex)
 
     @property
     def price(self) -> int:

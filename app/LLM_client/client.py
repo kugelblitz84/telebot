@@ -2,7 +2,7 @@ import os
 
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
-from app.LLM_client.dto import LLMResponseDTO
+from app.LLM_client.dto import IntentResponse, CourseResponseDTO, OrderResponseDTO
 load_dotenv()
 
 api_key = os.getenv("GEMINI_API_KEY")
@@ -15,4 +15,6 @@ model = ChatGoogleGenerativeAI(
     api_key=api_key,
 )
 
-model = model.with_structured_output(LLMResponseDTO)
+intent_classifier = model.with_structured_output(IntentResponse)
+course_response_parser = model.with_structured_output(CourseResponseDTO)
+order_response_parser = model.with_structured_output(OrderResponseDTO)
